@@ -18,15 +18,12 @@ The following R packages are required:
 - `dplyr` (version 1.1.1 or later)
 - `tidyr`
 - `stringr`
-- `ggplot2`
 - `readr`
-- `rmarkdown`
 
 These packages can be installed using:
 
 ```r
-install.packages(c("dplyr", "tidyr", "stringr",
-                   "ggplot2", "readr", "rmarkdown"))
+install.packages(c("dplyr", "tidyr", "stringr", "readr"))
 ```
 
 
