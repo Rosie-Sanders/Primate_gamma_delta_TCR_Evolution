@@ -9,6 +9,27 @@ This repository contains code associated with the following analyses:
 - Identification and processing of γδ TCR V gene sequences from NHP reference genomes.
 - Extraction and processing of coding sequences.
 
+## Software requirements
+
+The script is provided as an R Markdown (`.Rmd`) file and can be run using RStudio.
+
+The following R packages are required:
+
+- `dplyr` (version 1.1.1 or later)
+- `tidyr`
+- `stringr`
+- `ggplot2`
+- `readr`
+- `rmarkdown`
+
+These packages can be installed using:
+
+```r
+install.packages(c("dplyr", "tidyr", "stringr",
+                   "ggplot2", "readr", "rmarkdown"))
+```
+
+
 ## Input data and preparation
 
 ### Reference genome sequences
@@ -20,6 +41,29 @@ NHP reference genome assemblies were used to identify homologues of γδ TCR V g
 BLASTn searches must be performed prior to running the sequence-processing scripts included in this repository.
 
 The resulting BLAST output files should be saved using the file naming conventions described below. The processing scripts require consistent file names and directory structures to correctly identify and process the corresponding gene segments.
+
+BLASTn searches must be performed prior to running the script. Separate searches are required for exon 1 and exon 2 of each TRGV gene against the relevant primate genome assemblies.
+
+BLASTn output files must be tab-delimited, without column headers, and contain the following columns in the specified order:
+
+| Column | Description |
+| --- | --- |
+| 1 | Scaffold identifier and species information |
+| 2 | Percentage identity |
+| 3 | Number of gaps |
+| 4 | Number of mismatches |
+| 5 | E-value |
+| 6 | Alignment length |
+| 7 | Subject start position |
+| 8 | Subject end position |
+| 9 | Aligned subject nucleotide sequence |
+
+Scaffold identifiers must follow the format:
+
+`ScaffoldCode_Genus_Species_OtherInformation`
+
+This allows species names and scaffold identifiers to be extracted automatically during processing.
+
 
 ### File naming conventions
 
