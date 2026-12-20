@@ -11,8 +11,11 @@ gene_family <- "TRGV" #Specify: "TRGV" or "TRDV"
 input_dir_OW <- "" #Add path
 input_dir_NW <- "" #Add path
 
-# Specify the output directory
-output_dir <- ""  #Add path
+# Specify the parent output directory
+output_base_dir <- "" # Add path
+
+# Create a gene-family-specific output directory
+output_dir <- file.path(output_base_dir, gene_family)
 
 # File-name separators between gene name and exon number
 separator_OW <- "-"
@@ -51,6 +54,9 @@ min_lengths <- list(
 )
 }
 
+# Extract gene names for the selected gene family
+gene_names <- names(min_lengths)
+
 
 ### Processing functions
 
@@ -65,13 +71,13 @@ process_blastn_output <- function(file_path) {
   }
   if (ncol(df) != 9) stop("Expected nine BLAST columns: ", file_path) 
   colnames(df) <- c("Scaffold_Info", "Percentage_Similarity", "Gaps", "Mismatches", "Evalue", 
-                     "Length", "Start_Position", "End_Position", "Amino_Acid_Sequence") 
+                     "Length", "Start_Position", "End_Position", "Nucleotide_Sequence") 
   
   df <- df %>% 
     separate(Scaffold_Info, into = c("Scaffold_Code", "Genus", "Species", "Other_Info"), 
              sep = "_", extra = "merge", fill = "right") %>% 
     mutate(Species_Name = paste(Genus, Species, sep = "_")) %>% 
-    select(Scaffold_Code, Species_Name, Percentage_Similarity, Gaps, Mismatches, Evalue, Length, Start_Position, End_Position, Amino_Acid_Sequence)
+    select(Scaffold_Code, Species_Name, Percentage_Similarity, Gaps, Mismatches, Evalue, Length, Start_Position, End_Position, Nucleotide_Sequence)
   return(df)
 }
 
@@ -105,8 +111,8 @@ inner_join(exon2_df,by = c("Scaffold_Code", "Species_Name"),suffix = c("_Exon1",
     ungroup() %>%
 
     # keep both individual and exon positions
-    select(Scaffold_Code,Species_Name,Start_Position_Exon1,End_Position_Exon1,Start_Position_Exon2,End_Position_Exon2,Amino_Acid_Sequence_Exon1,
-      Amino_Acid_Sequence_Exon2,Trusted_Pair,Percentage_Similarity_Exon1,Percentage_Similarity_Exon2,Gaps_Exon1,Gaps_Exon2,Mismatches_Exon1,Mismatches_Exon2)
+    select(Scaffold_Code,Species_Name,Start_Position_Exon1,End_Position_Exon1,Start_Position_Exon2,End_Position_Exon2,Nucleotide_Sequence_Exon1,
+      Nucleotide_Sequence_Exon2,Trusted_Pair,Percentage_Similarity_Exon1,Percentage_Similarity_Exon2,Gaps_Exon1,Gaps_Exon2,Mismatches_Exon1,Mismatches_Exon2)
 
   # Ranking sequences for each species
   paired_exons <- paired_exons %>%
@@ -145,6 +151,25 @@ write_fasta <- function(df, gene_name, file_suffix,
   )
 
   writeLines(fasta_lines, file_name)
+}
+
+# Function to calculate genomic boundaries of paired exons
+add_gene_boundaries <- function(df) {
+  df %>%
+    mutate(
+      Gene_Start = pmin(
+        Start_Position_Exon1,
+        End_Position_Exon1,
+        Start_Position_Exon2,
+        End_Position_Exon2
+      ),
+      Gene_End = pmax(
+        Start_Position_Exon1,
+        End_Position_Exon1,
+        Start_Position_Exon2,
+        End_Position_Exon2
+      )
+    )
 }
 
 
@@ -206,12 +231,12 @@ process_multiple_genes <- function(gene_files,min_lengths,output_dir) {
     write.csv(paired_exons_df,full_ranked_results_path,row.names = FALSE)
 
     # Write exon 1 and 2 FASTA
-    write_fasta(rank1_df,gene_name,"exon1","Amino_Acid_Sequence_Exon1",fasta_output_folder)
-    write_fasta(rank1_df,gene_name,"exon2","Amino_Acid_Sequence_Exon2",fasta_output_folder)
+    write_fasta(rank1_df,gene_name,"exon1","Nucleotide_Sequence_Exon1",fasta_output_folder)
+    write_fasta(rank1_df,gene_name,"exon2","Nucleotide_Sequence_Exon2",fasta_output_folder)
 
     # Concatenate exon sequences
     rank1_df <- rank1_df %>%
-      mutate(Concatenated_Sequence = paste0(Amino_Acid_Sequence_Exon1,Amino_Acid_Sequence_Exon2))
+      mutate(Concatenated_Sequence = paste0(Nucleotide_Sequence_Exon1,Nucleotide_Sequence_Exon2))
 
     # Write concatenated FASTA
     write_fasta(rank1_df,gene_name,"concatenated","Concatenated_Sequence",fasta_output_folder)
@@ -463,7 +488,7 @@ dir.create(fasta_output_folder,recursive = TRUE,showWarnings = FALSE)
 
 # Extract extra gene sequences
 extra_gene_sequences <- extra_genes %>%
-  select(Group,Extra_Name,Amino_Acid_Sequence_Exon1,Amino_Acid_Sequence_Exon2) %>%
+  select(Group,Extra_Name,Nucleotide_Sequence_Exon1,Nucleotide_Sequence_Exon2) %>%
   distinct(Group,Extra_Name,.keep_all = TRUE)
 
 # Function to write named FASTA sequences
@@ -488,14 +513,14 @@ extra_gene_sequences <- extra_gene_sequences %>%
   )
 
 # Generate exon 1 sequences
-exon1_seqs <- setNames(extra_gene_sequences$Amino_Acid_Sequence_Exon1,extra_gene_sequences$FASTA_Name)
+exon1_seqs <- setNames(extra_gene_sequences$Nucleotide_Sequence_Exon1,extra_gene_sequences$FASTA_Name)
 
 # Generate exon 2 sequences
-exon2_seqs <- setNames(extra_gene_sequences$Amino_Acid_Sequence_Exon2,extra_gene_sequences$FASTA_Name)
+exon2_seqs <- setNames(extra_gene_sequences$Nucleotide_Sequence_Exon2,extra_gene_sequences$FASTA_Name)
 
 # Generate concatenated sequences
 concat_seqs <- setNames(
-  paste0(extra_gene_sequences$Amino_Acid_Sequence_Exon1,extra_gene_sequences$Amino_Acid_Sequence_Exon2),extra_gene_sequences$FASTA_Name)
+  paste0(extra_gene_sequences$Nucleotide_Sequence_Exon1,extra_gene_sequences$Nucleotide_Sequence_Exon2),extra_gene_sequences$FASTA_Name)
 
 # Write exon 1 FASTA
 write_extra_fasta(exon1_seqs,file.path(fasta_output_folder,"extra_genes_exon1.fasta"))
