@@ -91,3 +91,29 @@ Separate naming conventions are used for Old World (OW) and New World (NW) prima
 BLAST output files should be separated into directories according to their primate group (OW or NW) prior to processing.
 
 The paths to these directories must be specified within the relevant R scripts using the `input_dir_OW` and `input_dir_NW` variables. Users will need to add input and output directory paths to reflect their local file structure before running the scripts.
+
+## Running the script
+
+1. Download or clone this repository.
+2. Install the required R packages.
+3. Generate the required BLASTn output files.
+4. Organise the input files into OW and NW directories.
+5. Open `blastn_output_TRGV.Rmd` in RStudio.
+6. Modify the input and output directory paths within the script to correspond to your local directories.
+7. Execute the code chunks sequentially.
+
+## Output files
+
+The workflow generates the following output files:
+
+| Output file | Description |
+| --- | --- |
+| `*_full_ranked.csv` | Ranked candidate exon pairs for each gene |
+| `*_exon1.fasta` | Selected exon 1 sequences |
+| `*_exon2.fasta` | Selected exon 2 sequences |
+| `*_concatenated.fasta` | Concatenated exon sequences |
+| `species_gene_positions.csv` | Top-ranked exon coordinates for each primate group |
+| `species_gene_positions_combined.csv` | Combined OW and NW gene coordinates |
+| `species_gene_positions_cleaned_combined.csv` | Combined gene coordinates following duplicate removal |
+| `extra_genes_positions_combined.csv` | Genomic coordinates of additional candidate genes |
+| `extra_genes_*.fasta` | Exon and concatenated sequences of additional candidate genes |
