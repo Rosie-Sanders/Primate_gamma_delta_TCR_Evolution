@@ -98,9 +98,9 @@ The paths to these directories must be specified within the relevant R scripts u
 2. Install the required R packages.
 3. Generate the required BLASTn output files.
 4. Organise the input files into OW and NW directories.
-5. Open `blastn_output_TRGV.Rmd` in RStudio.
-6. Modify the input and output directory paths within the script to correspond to your local directories.
-7. Execute the code chunks sequentially.
+5. Modify the input and output directory paths within the script
+6. Run the script
+
 
 ## Output files
 
